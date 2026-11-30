@@ -76,9 +76,14 @@ export class WorkspaceController {
   const input = parse(credentials,body);
   const result = await this.pool.query('SELECT id,password_hash FROM workspace_users WHERE email=$1',[input.email.toLowerCase()]);
   const account = result.rows[0];
-  const [salt,stored] = (account?.password_hash ?? ('0'.repeat(32)+':'+ '0'.repeat(128))).split(':');
+  const parts = (account?.password_hash ?? '').split(':');
+  const validRecord = parts.length===2 && parts[0].length>0 && /^[a-f0-9]{128}$/i.test(parts[1]);
+  // Missing or damaged records still perform a derivation, then fail closed.
+  const salt = validRecord ? parts[0] : '0'.repeat(32);
+  const stored = validRecord ? parts[1] : '0'.repeat(128);
   const hash = await deriveKey(input.password,salt,64) as Buffer;
-  if(!timingSafeEqual(hash,Buffer.from(stored,'hex')) || !account) throw new HttpException('Correo o contraseña incorrectos.',401);
+  const matches = timingSafeEqual(hash,Buffer.from(stored,'hex'));
+  if(!account || !validRecord || !matches) throw new HttpException('Correo o contraseña incorrectos.',401);
   const token = randomBytes(32).toString('hex');
   await this.pool.query(`WITH expired AS (
    DELETE FROM workspace_sessions WHERE expires_at<=now() OR token_hash=$4
