@@ -20,6 +20,7 @@ const filters = z.object({
  offset:z.coerce.number().int().min(0).max(1000000).default(0),
 }).strict();
 const memberFilters = filters.pick({offset:true});
+const logoutAllInput = z.object({}).strict().default({});
 type CookieResponse = {setHeader(name:string,value:string):unknown};
 
 function parse<T>(schema:z.ZodType<T>,input:unknown):T {
@@ -104,6 +105,17 @@ export class WorkspaceController {
   requireMutationHeader(marker);
   const token = readToken(cookies);
   if(token) await this.pool.query('DELETE FROM workspace_sessions WHERE token_hash=$1',[token]);
+  setSession(response,'',0);
+ }
+
+ @Post('session/logout-all')
+ @HttpCode(204)
+ async logoutAll(@Headers('cookie') cookies:string,@Headers('x-nexus-workspace') marker:string,
+  @Body() body:unknown,@Res({passthrough:true}) response:CookieResponse){
+  requireMutationHeader(marker);
+  const user = await this.user(cookies);
+  parse(logoutAllInput,body);
+  await this.pool.query('DELETE FROM workspace_sessions WHERE user_id=$1',[user.id]);
   setSession(response,'',0);
  }
 
