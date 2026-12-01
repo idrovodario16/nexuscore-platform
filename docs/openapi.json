@@ -203,6 +203,32 @@
     }
   },
   "paths": {
+    "/workspace-api/session/logout-all": {
+      "post": {
+        "summary": "Revoke all sessions of the authenticated account",
+        "description": "Requires a live Workspace session. Revokes existing sessions for that account, including the current session, and expires its cookie. Other accounts and future logins are unaffected. No user or company identifier is accepted.",
+        "security": [{"WorkspaceSession": []}],
+        "parameters": [
+          {"name": "X-Nexus-Workspace", "in": "header", "required": true, "schema": {"type": "string", "const": "1"}}
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {"application/json": {"schema": {"type": "object", "additionalProperties": false}}}
+        },
+        "responses": {
+          "204": {
+            "description": "Own sessions revoked; no response body",
+            "headers": {
+              "Set-Cookie": {"description": "Expires nexus_workspace at Path=/workspace-api using Max-Age=0", "schema": {"type": "string"}},
+              "Cache-Control": {"schema": {"type": "string", "const": "no-store"}}
+            }
+          },
+          "400": {"description": "Non-empty or invalid request body"},
+          "401": {"description": "Missing, invalid or expired session"},
+          "403": {"description": "Missing or invalid mutation marker"}
+        }
+      }
+    },
     "/workspace-api/organizations/{organization}/members": {
       "get": {
         "summary": "List members of an administered company",
