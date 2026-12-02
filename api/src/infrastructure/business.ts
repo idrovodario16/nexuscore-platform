@@ -44,9 +44,9 @@ export class BusinessRepository {
   )
   SELECT
    (SELECT COALESCE(json_agg(p ORDER BY p.name,p.sku),'[]') FROM
-    (SELECT id,sku,name,price_cents,stock FROM business_products WHERE organization_id=$1) p) AS products,
+    (SELECT id,sku,name,price_cents,stock,created_by,created_by_name,created_at FROM business_products WHERE organization_id=$1) p) AS products,
    (SELECT COALESCE(json_agg(c ORDER BY c.name,c.id),'[]') FROM
-    (SELECT id,name,contact FROM business_customers WHERE organization_id=$1) c) AS customers,
+    (SELECT id,name,contact,created_by,created_by_name,created_at FROM business_customers WHERE organization_id=$1) c) AS customers,
    (SELECT COALESCE(json_agg(s ORDER BY s.created_at DESC,s.id),'[]') FROM recent_sales s) AS sales,
    (SELECT COALESCE(json_agg(m ORDER BY m.id DESC),'[]') FROM recent_movements m) AS movements,
    count(*) FILTER (WHERE cancelled_at IS NULL)::int AS sales_count,
@@ -56,17 +56,17 @@ export class BusinessRepository {
   return data;
  }
 
- async product(org:string,input:z.infer<typeof productInput>){
-  const result = await this.operations.query(org,`INSERT INTO business_products(organization_id,id,sku,name,price_cents)
-   VALUES($1,$2,$3,$4,$5) ON CONFLICT(organization_id,sku) DO NOTHING RETURNING id`,
-   [org,randomUUID(),input.sku,input.name,input.price_cents]);
+ async product(org:string,input:z.infer<typeof productInput>,actor:OperationActor){
+  const result = await this.operations.query(org,`INSERT INTO business_products(organization_id,id,sku,name,price_cents,created_by,created_by_name,created_at)
+   VALUES($1,$2,$3,$4,$5,$6,$7,now()) ON CONFLICT(organization_id,sku) DO NOTHING RETURNING id`,
+   [org,randomUUID(),input.sku,input.name,input.price_cents,actor.id,actor.name]);
   if(!result.rowCount) throw new BusinessConflict('Ya existe un producto con ese código.');
   return result.rows[0];
  }
 
- async customer(org:string,input:z.infer<typeof customerInput>){
-  const result = await this.operations.query(org,`INSERT INTO business_customers(organization_id,id,name,contact)
-   VALUES($1,$2,$3,$4) RETURNING id`,[org,randomUUID(),input.name,input.contact]);
+ async customer(org:string,input:z.infer<typeof customerInput>,actor:OperationActor){
+  const result = await this.operations.query(org,`INSERT INTO business_customers(organization_id,id,name,contact,created_by,created_by_name,created_at)
+   VALUES($1,$2,$3,$4,$5,$6,now()) RETURNING id`,[org,randomUUID(),input.name,input.contact,actor.id,actor.name]);
   return result.rows[0];
  }
 
