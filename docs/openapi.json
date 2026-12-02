@@ -34,6 +34,16 @@
       }
     },
     "schemas": {
+      "CatalogCreationActor": {
+        "type": "object",
+        "description": "Creation attribution recorded by Workspace. All three fields are null for unattributed historical/directly imported rows; otherwise they contain the authenticated actor, name snapshot and database timestamp.",
+        "required": ["created_by", "created_by_name", "created_at"],
+        "properties": {
+          "created_by": {"type": ["string", "null"], "format": "uuid", "readOnly": true},
+          "created_by_name": {"type": ["string", "null"], "readOnly": true},
+          "created_at": {"type": ["string", "null"], "format": "date-time", "readOnly": true}
+        }
+      },
       "Operation": {
         "type": "object",
         "additionalProperties": false,
@@ -454,6 +464,43 @@
           "422": {
             "description": "Schema validation failed"
           }
+        }
+      }
+    },
+    "/workspace-api/organizations/{organization}/business": {
+      "get": {
+        "summary": "Read company catalog and commercial overview",
+        "description": "Requires a Workspace session and membership in the requested company. Products and customers include creation attribution; other existing commercial fields remain available. No-store responses.",
+        "security": [{"WorkspaceSession": []}],
+        "parameters": [{"name": "organization", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}],
+        "responses": {
+          "200": {
+            "description": "Company-scoped commercial overview",
+            "content": {"application/json": {"schema": {
+              "type": "object",
+              "required": ["products", "customers"],
+              "properties": {
+                "products": {"type": "array", "items": {"allOf": [
+                  {"$ref": "#/components/schemas/CatalogCreationActor"},
+                  {"type": "object", "required": ["id", "sku", "name", "price_cents", "stock"], "properties": {
+                    "id": {"type": "string", "format": "uuid"},
+                    "sku": {"type": "string"}, "name": {"type": "string"},
+                    "price_cents": {"type": "integer"}, "stock": {"type": "integer"}
+                  }}
+                ]}},
+                "customers": {"type": "array", "items": {"allOf": [
+                  {"$ref": "#/components/schemas/CatalogCreationActor"},
+                  {"type": "object", "required": ["id", "name", "contact"], "properties": {
+                    "id": {"type": "string", "format": "uuid"},
+                    "name": {"type": "string"}, "contact": {"type": "string"}
+                  }}
+                ]}}
+              }
+            }}}
+          },
+          "400": {"description": "Invalid organization UUID"},
+          "401": {"description": "Missing, invalid or expired session"},
+          "403": {"description": "No membership in this company"}
         }
       }
     },
