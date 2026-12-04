@@ -73,8 +73,8 @@ export class BusinessRepository {
  async receive(org:string,input:z.infer<typeof receiptInput>,actor:OperationActor){
   return this.operations.transaction(org,async client=>{
    const updated = await client.query(`UPDATE business_products SET stock=stock+$3
-    WHERE organization_id=$1 AND id=$2 RETURNING stock`,[org,input.product_id,input.quantity]);
-   if(!updated.rowCount) throw new BusinessConflict('Selecciona un producto de esta empresa.');
+    WHERE organization_id=$1 AND id=$2 AND stock<=2147483647-$3 RETURNING stock`,[org,input.product_id,input.quantity]);
+   if(!updated.rowCount) throw new BusinessConflict('El producto no está disponible o la entrada supera la capacidad de existencias.');
    await client.query(`INSERT INTO business_stock_movements(organization_id,product_id,actor_id,delta,kind,reference)
     VALUES($1,$2,$3,$4,'receipt',$5)`,[org,input.product_id,actor.id,input.quantity,input.reference]);
    return updated.rows[0];
