@@ -57,17 +57,21 @@ export class PostgresOperations implements OperationsRepository {
 
  private async cancelSale(client:PoolClient,org:string,shipment:Operation,actor:OperationActor){
   const {rows:[sale]} = await client.query(
-   'SELECT id,paid_at FROM business_sales WHERE organization_id=$1 AND shipment_id=$2',[org,shipment.id]);
+   `SELECT s.id,s.paid_at,(SELECT count(*)::int FROM business_sale_items i
+    WHERE i.organization_id=s.organization_id AND i.sale_id=s.id) AS item_count
+    FROM business_sales s WHERE s.organization_id=$1 AND s.shipment_id=$2`,[org,shipment.id]);
   if(!sale) return;
   if(sale.paid_at) throw new BusinessConflict('La venta ya fue cobrada. Este piloto no permite cancelar ventas cobradas.');
   if(shipment.status!=='pending') throw new BusinessConflict('El pedido ya salió. La devolución debe registrarse antes de reponer stock.');
   await client.query('UPDATE business_sales SET cancelled_at=now() WHERE organization_id=$1 AND id=$2',[org,sale.id]);
-  await client.query(`WITH restored AS (
+  const restored = await client.query(`WITH restored AS (
    UPDATE business_products p SET stock=p.stock+i.quantity FROM business_sale_items i
    WHERE i.organization_id=$1 AND i.sale_id=$2 AND p.organization_id=i.organization_id AND p.id=i.product_id
+    AND p.stock<=2147483647-i.quantity
    RETURNING p.id,i.quantity
   ) INSERT INTO business_stock_movements(organization_id,product_id,actor_id,delta,kind,reference)
    SELECT $1,id,$3,quantity,'cancellation',$2::uuid::text FROM restored`,[org,sale.id,actor.id]);
+  if(restored.rowCount!==sale.item_count) throw new BusinessConflict('La reposición supera la capacidad de existencias. No se canceló la venta.');
  }
 
  async update(org:string,id:string,input:{status:Operation['status'];expected_revision:number},actor?:OperationActor){
