@@ -4,6 +4,8 @@ MVP de gestión operativa multisectorial con una primera implementación comerci
 
 **Stack:** React y JavaScript en la interfaz, NestJS y TypeScript en la API, y PostgreSQL para la persistencia.
 
+El [ensayo de copia y restauración](docs/backup-restore.md) verifica datos comerciales, sesiones, historial, outbox y aislamiento en bases desechables de CI. La recuperación operativa y los objetivos RPO/RTO siguen pendientes.
+
 [Demo estática en GitHub Pages](https://idrovodario16.github.io/nexuscore-platform/)
 
 ## NexusWorkspace · operación comercial local
