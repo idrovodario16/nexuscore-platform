@@ -136,8 +136,8 @@ export class WorkspaceController {
   const {user,org} = await this.membership(cookies,organization);
   try {
    switch(action){
-    case 'products': return await this.business.product(org,parse(productInput,body));
-    case 'customers': return await this.business.customer(org,parse(customerInput,body));
+    case 'products': return await this.business.product(org,parse(productInput,body),user);
+    case 'customers': return await this.business.customer(org,parse(customerInput,body),user);
     case 'receipts': return await this.business.receive(org,parse(receiptInput,body),user);
     case 'sales': return await this.business.sell(org,parse(saleInput,body),user);
     default: throw new HttpException('Acción no encontrada.',404);

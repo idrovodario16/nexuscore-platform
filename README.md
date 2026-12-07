@@ -139,6 +139,8 @@ En PowerShell usa `curl.exe` y las variables `$env:API_KEY`, `$env:ORGANIZATION_
 
 ## Arquitectura y archivos
 
+Las altas de productos y clientes desde Workspace guardan usuario, nombre de ese momento y fecha de creación. La API comercial devuelve `created_by`, `created_by_name` y `created_at`; los registros sin atribución histórica conservan valores null. La visualización de esos campos y el resto de la auditoría siguen pendientes. Consulta [alcance, migración y pruebas](docs/catalog-creation-attribution.md).
+
 ```text
 src/                     React, modelo de demo y muestra
 api/src/domain/          Entidad, validación y reglas de transición
