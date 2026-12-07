@@ -43,6 +43,7 @@ Revisión: 2026-11-26. El estado distingue implementaciones parciales y propuest
 | P1 | Importación CSV analítica | Pendiente | Mapeo de columnas, validación y reporte de errores probados |
 | P2 | Análisis temporal y anomalías | Pendiente | Métricas explicables verificadas contra datasets conocidos |
 | P2 | Extracción de microservicios | Pendiente de necesidad demostrada | Decisión soportada por carga o autonomía de equipos |
+| P0 | Caché de integración por empresa | Corrección propuesta el 2026-12-07 | Éxitos y errores controlados v1 incluyen no-store; lecturas sucesivas, denegaciones, validación y rutas inexistentes probadas; health/ready conservan su política; CI aprobada e incorporación revisada. [Alcance](api-cache-policy.md) |
 
 Las filas parciales no anuncian sus criterios pendientes como terminados. Las pruebas de seguridad, recuperación, carga y accesibilidad integral siguen pendientes.
 

@@ -47,7 +47,7 @@ export async function createApp(){
   {provide:OperationsService,useValue:new OperationsService(operations)}
  ]}) class AppModule{}
  const app=await NestFactory.create(AppModule,{logger:process.env.NODE_ENV==='test'?false:['error','warn','log'],bodyParser:true});
- app.use('/workspace-api',(_req:unknown,res:{setHeader(name:string,value:string):void},next:()=>void)=>{
+ app.use(['/workspace-api','/v1'],(_req:unknown,res:{setHeader(name:string,value:string):void},next:()=>void)=>{
   res.setHeader('Cache-Control','no-store');
   next();
  });
