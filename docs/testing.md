@@ -17,4 +17,6 @@
 
 Atribución de catálogo: `api/test/catalog-attribution.test.ts` verifica altas con actor de sesión y fecha, campos históricos null, rechazo de suplantación y acceso cruzado, snapshot conservado al renombrar usuario/duplicar SKU/recibir stock, rechazo de atribución parcial y separación entre empresas. Usa PostgreSQL con rol restringido y solo sus propios datos ficticios. CI repite el migrador para comprobar su historial de aplicación. Ver [criterios](catalog-creation-attribution.md).
 
+Gestión de sesiones: `api/test/logout-all.test.ts` cubre autenticación, marcador de mutación, identidad propia, cuerpo vacío y expiración de cookie. `api/test/logout-all-http.test.ts` usa PostgreSQL con rol restringido y comprueba que dos sesiones vigentes y una expirada de la cuenta se revocan, sin afectar otra cuenta; los rechazos 400/401/403 no modifican sesiones. Solo prepara/limpia sus propios registros ficticios. Ver [alcance y criterios](workspace-sessions.md).
+
 Las pruebas con base se habilitan con RUN_INTEGRATION=1. CI provee PostgreSQL real; sin esa variable quedan omitidas de forma visible. La revisión visual debe comprobar escritorio/móvil, formularios, navegación y recorrido exportar/importar. Las pruebas de carga, penetración, accesibilidad integral y recuperación de backups están pendientes.
