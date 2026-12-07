@@ -35,6 +35,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Install browser for UI tests
+        run: npx playwright install --with-deps chromium
       - run: npm ci
         working-directory: api
       - run: npm run migrate
@@ -49,5 +51,11 @@ jobs:
         env:
           RUN_BACKUP_RESTORE: '1'
           PG_CONTAINER: ${{ job.services.postgres.id }}
+      - name: Workspace browser tests with real backend
+        run: npm run test:browser
+        env:
+          WORKSPACE_BROWSER_INTEGRATION: '1'
       - run: docker build -f api/Dockerfile -t nexus-api-ci .
       - run: docker build -f Dockerfile.web -t nexus-web-ci .
+      - name: Build Workspace image
+        run: docker build --build-arg VITE_NEXUS_WORKSPACE=1 -f Dockerfile.web -t nexus-workspace-ci .
