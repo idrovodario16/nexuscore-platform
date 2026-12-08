@@ -10,6 +10,8 @@ El [ensayo de copia y restauración](docs/backup-restore.md) verifica datos come
 
 ## NexusWorkspace · operación comercial local
 
+Workspace permite **Cerrar todas las sesiones** de la propia cuenta, con confirmación y retorno al acceso al completarse. Otras cuentas conservan sus sesiones. El cierre individual sigue disponible; [alcance y validación](docs/workspace-sessions.md).
+
 Workspace conecta la interfaz con NestJS y PostgreSQL. Permite iniciar sesión, elegir una empresa, registrar envíos, cambiar su estado, consultar el historial y ver indicadores sobre el conjunto filtrado. Operación puede avanzar los envíos. Supervisión y administración también pueden cancelarlos.
 
 El flujo comercial enlaza **Inventario → Clientes → Ventas y cobros → Despachos**. Registra un producto y una entrada de unidades, crea un cliente y confirma una venta. La venta descuenta el stock y genera el despacho en una sola transacción. Puedes registrar un cobro ya recibido y seguir el envío hasta la entrega. Supervisión puede cancelar un despacho de venta pendiente y sin cobro, lo que repone las unidades. Este piloto registra cobros operativos. La factura fiscal, la contabilidad y las devoluciones posteriores al despacho requieren flujos adicionales.
