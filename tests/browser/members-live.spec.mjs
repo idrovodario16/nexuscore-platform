@@ -58,15 +58,15 @@ test.afterAll(async()=>{
  }
 });
 
-test('real login, tenant permissions, role revocation and session expiry through Vite proxy',async({page})=>{
+test('real login, tenant permissions, expiry and own-session revocation through Vite proxy',async({page,browser})=>{
  // No page.route: requests pass through the configured Vite proxy to NestJS/PostgreSQL.
  await page.goto('/?workspace=1');
- async function login(user){
-  await expect(page.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
-  await page.getByLabel('Correo',{exact:true}).fill(user.email);
-  await page.getByLabel('Contraseña',{exact:true}).fill(password);
-  await page.getByRole('button',{name:'Entrar',exact:true}).click();
-  await expect(page.getByRole('button',{name:'Cerrar sesión',exact:true})).toBeVisible();
+ async function login(user,target=page){
+  await expect(target.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
+  await target.getByLabel('Correo',{exact:true}).fill(user.email);
+  await target.getByLabel('Contraseña',{exact:true}).fill(password);
+  await target.getByRole('button',{name:'Entrar',exact:true}).click();
+  await expect(target.getByRole('button',{name:'Cerrar sesión',exact:true})).toBeVisible();
  }
  await login(admin);
  const cookie=(await page.context().cookies()).find(cookie=>cookie.name==='nexus_workspace');
@@ -99,4 +99,26 @@ test('real login, tenant permissions, role revocation and session expiry through
  expect(await memberStatus(orgA)).toBe(403);
  await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
+ const second=await browser.newContext({baseURL:'http://127.0.0.1:4175'});
+ const other=await browser.newContext({baseURL:'http://127.0.0.1:4175'});
+ try {
+  const secondPage=await second.newPage(),otherPage=await other.newPage();
+  await login(operator);
+  await secondPage.goto('/?workspace=1');await login(operator,secondPage);
+  await otherPage.goto('/?workspace=1');await login(outsider,otherPage);
+  const sessions=async user=>Number((await pool.query('SELECT count(*) FROM workspace_sessions WHERE user_id=$1',[user.id])).rows[0].count);
+  expect(await sessions(operator)).toBe(2);
+  expect(await sessions(outsider)).toBe(1);
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Cerrar todas las sesiones',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Se cerraron todas las sesiones de tu cuenta.');
+  expect(await sessions(operator)).toBe(0);
+  await secondPage.reload();
+  await expect(secondPage.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
+  await otherPage.reload();
+  await expect(otherPage.getByRole('button',{name:'Cerrar sesión',exact:true})).toBeVisible();
+  expect(await sessions(outsider)).toBe(1);
+  await login(operator); // Future logins still work with the same credentials.
+ } finally {await second.close();await other.close();}
 });
