@@ -3,7 +3,7 @@ import {randomUUID} from 'node:crypto';
 
 // Called from the existing real-backend scenario to reuse its isolated server.
 export async function verifyCatalogAttribution({page,pool,orgA,orgB,admin,outsider}){
- const suffix=randomUUID().slice(0,8),sku='AUD-'+suffix,customerName='Cliente de alta '+suffix;
+ const suffix=randomUUID().slice(0,8),sku=('AUD-'+suffix).toUpperCase(),customerName='Cliente de alta '+suffix;
  try {
   await page.getByRole('button',{name:'Inventario',exact:true}).click();
   await page.getByLabel('Código SKU',{exact:true}).fill(sku);
