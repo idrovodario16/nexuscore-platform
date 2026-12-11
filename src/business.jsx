@@ -7,6 +7,15 @@ const states = {pending:'Pendiente',in_progress:'En tránsito',completed:'Entreg
 const movementNames = {receipt:'Entrada',sale:'Venta',cancellation:'Reposición'};
 const methods = {cash:'Efectivo',transfer:'Transferencia',card:'Tarjeta'};
 
+function CatalogCreation({record}){
+ const known = record.created_by&&record.created_by_name&&typeof record.created_at==='string'
+  &&!Number.isNaN(Date.parse(record.created_at));
+ return <small className="nx-catalog-creation">{known ? <>
+  <span>Alta: {record.created_by_name}</span>
+  <time dateTime={record.created_at}>{formatDate(record.created_at)}</time>
+ </> : 'Alta sin registro'}</small>;
+}
+
 function Records({headers,children,empty}){
  return children.length ? <div className="table-scroll"><table>
   <thead><tr>{headers.map(label=><th key={label}>{label}</th>)}</tr></thead>
@@ -117,7 +126,7 @@ export function Business({organization,section,onNavigate,onExpired,request}){
    <section className="panel">
     <h2>Existencias</h2>
     <Records headers={['Código','Producto','Precio','Stock']} empty="Todavía no hay productos.">
-     {products.map(product=><tr key={product.id}><td>{product.sku}</td><td>{product.name}</td><td>{formatMoney(product.price_cents)}</td><td>{product.stock}</td></tr>)}
+     {products.map(product=><tr key={product.id}><td>{product.sku}</td><td>{product.name}<CatalogCreation record={product}/></td><td>{formatMoney(product.price_cents)}</td><td>{product.stock}</td></tr>)}
     </Records>
    </section>
    <section className="panel">
@@ -143,7 +152,7 @@ export function Business({organization,section,onNavigate,onExpired,request}){
    <section className="panel">
     <h2>Clientes</h2>
     <Records headers={['Cliente','Contacto']} empty="Todavía no hay clientes.">
-     {customers.map(customer=><tr key={customer.id}><td>{customer.name}</td><td>{customer.contact||'—'}</td></tr>)}
+     {customers.map(customer=><tr key={customer.id}><td>{customer.name}<CatalogCreation record={customer}/></td><td>{customer.contact||'—'}</td></tr>)}
     </Records>
    </section>
   </>}
