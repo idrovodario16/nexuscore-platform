@@ -17,6 +17,8 @@
 .nx-members table { width: 100%; min-width: 0; table-layout: fixed; }
 .nx-members th, .nx-members td { padding: 12px 10px; white-space: normal; overflow-wrap: anywhere; }
 .nx-members td { font-size: 13px; color: inherit; }
+.nx-catalog-creation { display: block; margin-top: 5px; font-size: 12px; line-height: 1.45; color: #334d54; white-space: normal; overflow-wrap: anywhere; }
+.nx-catalog-creation time { display: block; }
 .nx-business-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .nx-workspace .nx-inline-form { display: grid; align-items: end; grid-template-columns: minmax(0,2fr) minmax(0,1fr) auto; gap: 14px; }
 @media (max-width: 620px) {
