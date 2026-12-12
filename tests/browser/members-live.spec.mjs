@@ -76,6 +76,12 @@ test('real login, tenant permissions, role revocation and session expiry through
  await expect(panel.locator('tbody tr')).toHaveCount(2);
  await expect(panel.getByRole('cell',{name:operator.name,exact:true})).toBeVisible();
  await expect(panel.getByRole('cell',{name:outsider.name,exact:true})).toHaveCount(0);
+ await panel.getByRole('searchbox',{name:'Buscar usuarios',exact:true}).fill(operator.email.toUpperCase());
+ await panel.getByRole('button',{name:'Buscar',exact:true}).click();
+ await expect(panel.locator('tbody tr')).toHaveCount(1);
+ await expect(panel.getByRole('cell',{name:operator.email,exact:true})).toBeVisible();
+ await panel.getByRole('button',{name:'Limpiar búsqueda',exact:true}).click();
+ await expect(panel.locator('tbody tr')).toHaveCount(2);
  await page.getByRole('combobox',{name:'Empresa',exact:true}).selectOption(orgB);
  await expect(page.getByRole('button',{name:'Usuarios',exact:true})).toHaveCount(0);
  const memberStatus=org=>page.evaluate(async org=>{

@@ -242,7 +242,7 @@
     "/workspace-api/organizations/{organization}/members": {
       "get": {
         "summary": "List members of an administered company",
-        "description": "Requires a live Workspace session and an admin membership in this company. Returns only id, name, email and company role. Ordered by name and id, 25 items per page. All responses use Cache-Control: no-store.",
+        "description": "Requires a live Workspace session and an admin membership in this company. Optional search matches literal case-insensitive substrings in name/email after trimming outer spaces. Returns only id, name, email and company role. Ordered by name and id, 25 items per page. All responses use Cache-Control: no-store.",
         "security": [{"WorkspaceSession": []}],
         "parameters": [
           {
@@ -255,11 +255,17 @@
             "name": "offset",
             "in": "query",
             "schema": {"type": "integer", "minimum": 0, "maximum": 1000000, "default": 0}
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Literal name/email substring, at most 120 characters before trimming. Empty or omitted lists all company members. Wildcards are ordinary text.",
+            "schema": {"type": "string", "maxLength": 120, "default": ""}
           }
         ],
         "responses": {
           "200": {
-            "description": "Company members; an offset beyond the end returns an empty items array with the original total",
+            "description": "Matching company members; an offset beyond the end returns an empty items array with the filtered total",
             "headers": {
               "Cache-Control": {"schema": {"type": "string", "const": "no-store"}}
             },
@@ -292,7 +298,7 @@
               }
             }
           },
-          "400": {"description": "Invalid organization UUID, offset or query parameter"},
+          "400": {"description": "Invalid organization UUID, offset, search or query parameter"},
           "401": {"description": "Missing, invalid or expired Workspace session"},
           "403": {"description": "No membership or company role is not admin"}
         }

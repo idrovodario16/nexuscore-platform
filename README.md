@@ -42,6 +42,8 @@ Usa `?offset=25` para la segunda página. El offset es entero entre 0 y 1.000.00
 
 En Workspace, una cuenta administradora puede abrir **Usuarios** para consultar los nombres, correos y roles de la empresa seleccionada, recorrer sus páginas y actualizar el listado. La vista muestra carga y errores; una sesión expirada vuelve al acceso. Al cambiar de empresa se cancela la consulta y se regresa a Resumen. La opción no aparece para roles de operación o supervisión; la API comprueba los permisos en cada solicitud.
 
+La búsqueda por nombre o correo mantiene el filtro al paginar; buscar o limpiar vuelve al inicio. Solo consulta usuarios de la empresa administrada. Ver [alcance y criterios de búsqueda](docs/member-search.md).
+
 Es una consulta de solo lectura, documentada en [OpenAPI](docs/openapi.json). Crear/desactivar cuentas o empresas y asignar/revocar membresías siguen pendientes. Esta capacidad de Core no requiere NexusInsight y no está disponible en la demo estática sin backend.
 
 ## Qué puedes probar en la demo estática

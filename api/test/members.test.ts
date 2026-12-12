@@ -36,7 +36,8 @@ test('member directory requires a session and an admin membership before queryin
 test('member directory rejects malformed organization and pagination before listing',async()=>{
  const {controller}=fixture('admin');
  await assert.rejects(()=>controller.members(cookie,'not-a-uuid',{}),status(400));
- for(const query of [{offset:'-1'},{offset:'1.5'},{offset:'1000001'},{offset:'abc'},{offset:['0','25']},{role:'admin'}]){
+ for(const query of [{offset:'-1'},{offset:'1.5'},{offset:'1000001'},{offset:'abc'},{offset:['0','25']},
+  {search:'x'.repeat(121)},{search:' '.repeat(121)},{search:['uno','dos']},{search:3},{role:'admin'}]){
   await assert.rejects(()=>controller.members(cookie,org,query),status(400));
  }
 });
