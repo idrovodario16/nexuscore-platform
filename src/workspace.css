@@ -4,6 +4,7 @@
 .nx-filters, .nx-row-actions { justify-content: flex-start; }
 .nx-workspace .panel { padding: 20px; display: grid; gap: 14px; min-width: 0; }
 .nx-workspace form { display: grid; align-items: end; gap: 14px; }
+.nx-workspace .nx-member-search { grid-template-columns: minmax(0,1fr) auto auto; }
 .nx-workspace label { display: grid; gap: 6px; }
 .nx-workspace input, .nx-workspace select { background: var(--surface, white); border: 1px solid var(--line, #d4dbe6); color: inherit; border-radius: 8px; padding: 9px 12px; min-width: 0; max-width: 100%; font: inherit; }
 .nx-workspace button:disabled { opacity: .55; cursor: default; }
@@ -20,6 +21,6 @@
 .nx-business-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .nx-workspace .nx-inline-form { display: grid; align-items: end; grid-template-columns: minmax(0,2fr) minmax(0,1fr) auto; gap: 14px; }
 @media (max-width: 620px) {
- .nx-create form, .nx-business-grid, .nx-workspace .nx-inline-form { grid-template-columns: 1fr; }
+ .nx-create form, .nx-business-grid, .nx-workspace .nx-inline-form, .nx-workspace .nx-member-search { grid-template-columns: 1fr; }
  .nx-workspace .nx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
