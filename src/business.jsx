@@ -44,18 +44,26 @@ export function Business({organization,section,onNavigate,onExpired,request}){
   setError('');
   setNotice('');
   setBusy(true);
+  let saved=false;
   try {
    await request(path+'/'+action,{method:'POST',body});
-   setData(await request(path));
+   saved=true;
+   setNotice(message);
    form.reset();
    if(action==='sales'){
     pendingSale.current = null;
     setLines([{product_id:'',quantity:1}]);
    }
-   setNotice(message);
+   setData(await request(path));
   } catch(error){
-   if(action==='sales' && error.status>=400 && error.status<500) pendingSale.current=null;
-   showError(error);
+   if(saved){
+    setData(null);
+    if(error.status===401) onExpired();
+    else setError('La operación se guardó, pero no se pudo actualizar el listado. Usa «Recargar datos» para consultar el estado actual.');
+   } else {
+    if(action==='sales' && error.status>=400 && error.status<500) pendingSale.current=null;
+    showError(error);
+   }
   } finally {setBusy(false);}
  }
 

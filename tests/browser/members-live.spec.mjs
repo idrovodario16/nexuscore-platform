@@ -59,7 +59,7 @@ test.afterAll(async()=>{
 });
 
 test('real login, tenant permissions, role revocation and session expiry through Vite proxy',async({page})=>{
- // No page.route: requests pass through the configured Vite proxy to NestJS/PostgreSQL.
+ // User requests use the real backend; the business helper simulates only its failed follow-up read.
  await page.goto('/?workspace=1');
  async function login(user){
   await expect(page.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
@@ -97,6 +97,8 @@ test('real login, tenant permissions, role revocation and session expiry through
  await login(operator);
  await expect(page.getByRole('button',{name:'Usuarios',exact:true})).toHaveCount(0);
  expect(await memberStatus(orgA)).toBe(403);
+ const {verifyConfirmedReceiptRefresh}=await import('./business-refresh-live-flow.mjs');
+ await verifyConfirmedReceiptRefresh({page,pool,org:orgA});
  await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
 });
