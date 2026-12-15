@@ -31,6 +31,7 @@ export function Workspace(){
  const [section,setSection] = useState('summary');
  const [shipmentSearch,setShipmentSearch] = useState('');
  const [error,setError] = useState('');
+ const [notice,setNotice] = useState('');
  const [busy,setBusy] = useState(false);
 
  function loadSession(signal){
@@ -57,6 +58,7 @@ export function Workspace(){
   const data = new FormData(event.currentTarget);
   setBusy(true);
   setError('');
+  setNotice('');
   try {
    await request('/session',{method:'POST',body:Object.fromEntries(data)});
    await loadSession();
@@ -64,18 +66,25 @@ export function Workspace(){
   finally {setBusy(false);}
  }
 
- async function logout(){
+ async function logout(scope){
+  if(scope==='all'&&!window.confirm('Se cerrarán todas las sesiones de tu cuenta, incluida esta. Tendrás que iniciar sesión de nuevo. ¿Continuar?')) return;
   setBusy(true);
   setError('');
+  setNotice('');
   try {
-   await request('/session/logout',{method:'POST'});
+   await request(scope==='all'?'/session/logout-all':'/session/logout',{method:'POST'});
    setSession(null);
    setOrg('');
-  } catch(error){setError(error.message);}
+   if(scope==='all') setNotice('Se cerraron todas las sesiones de tu cuenta.');
+  } catch(error){
+   if(error.status===401)expire();
+   else setError(error.status?error.message:'No se pudo conectar con NexusCore. Intenta nuevamente.');
+  }
   finally {setBusy(false);}
  }
 
  function expire(){
+  setNotice('');
   setSession(null);
   setOrg('');
   setError('Tu sesión expiró. Inicia sesión para continuar.');
@@ -90,9 +99,13 @@ export function Workspace(){
  return <div className="nx-workspace">
   <div className="nx-top">
    <div><span className="eyebrow">NEXUSCORE · OPERACIONES</span><h1>NexusWorkspace</h1></div>
-   {session&&<button disabled={busy} onClick={logout}>Cerrar sesión</button>}
+   {session&&<div className="nx-row-actions" role="group" aria-label="Sesiones de tu cuenta">
+    <button disabled={busy} onClick={()=>logout('current')}>Cerrar sesión</button>
+    <button disabled={busy} onClick={()=>logout('all')}>Cerrar todas las sesiones</button>
+   </div>}
   </div>
   {error&&<p role="alert" className="nx-error">{error}</p>}
+  {notice&&<p role="status">{notice}</p>}
   {session===undefined ? <p role="status">Comprobando sesión…</p> : session===null ?
    <section className="panel nx-login">
     <h2>Inicia sesión</h2>

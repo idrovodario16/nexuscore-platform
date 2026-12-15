@@ -10,6 +10,8 @@ El [ensayo de copia y restauración](docs/backup-restore.md) verifica datos come
 
 ## NexusWorkspace · operación comercial local
 
+Workspace permite **Cerrar todas las sesiones** de la propia cuenta, con confirmación y retorno al acceso al completarse. Otras cuentas conservan sus sesiones. El cierre individual sigue disponible; [alcance y validación](docs/workspace-sessions.md).
+
 Inventario y Clientes muestran el autor y la fecha de alta registrados por la API. Los históricos sin atribución indican **Alta sin registro**; [alcance y criterios](docs/catalog-creation-attribution.md).
 
 Workspace conecta la interfaz con NestJS y PostgreSQL. Permite iniciar sesión, elegir una empresa, registrar envíos, cambiar su estado, consultar el historial y ver indicadores sobre el conjunto filtrado. Operación puede avanzar los envíos. Supervisión y administración también pueden cancelarlos.
