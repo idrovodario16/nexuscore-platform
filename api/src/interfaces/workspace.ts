@@ -19,7 +19,7 @@ const filters = z.object({
  status:z.enum(statuses).optional(),
  offset:z.coerce.number().int().min(0).max(1000000).default(0),
 }).strict();
-const memberFilters = filters.pick({offset:true});
+const memberFilters = filters.pick({offset:true}).extend({search:z.string().max(120).trim().default('')});
 const logoutAllInput = z.object({}).strict().default({});
 type CookieResponse = {setHeader(name:string,value:string):unknown};
 
@@ -128,15 +128,16 @@ export class WorkspaceController {
  async members(@Headers('cookie') cookies:string,@Param('organization') organization:string,@Query() query:unknown){
   const {org,role} = await this.membership(cookies,organization);
   if(role!=='admin') throw new HttpException('Solo administración puede consultar los usuarios de esta empresa.',403);
-  const {offset} = parse(memberFilters,query);
+  const {offset,search} = parse(memberFilters,query);
   const result = await this.pool.query(`WITH members AS (
    SELECT u.id,u.name,u.email,m.role FROM workspace_memberships m
    JOIN workspace_users u ON u.id=m.user_id WHERE m.organization_id=$1
+    AND (strpos(lower(u.name),lower($3))>0 OR strpos(lower(u.email),lower($3))>0)
   ), page AS (
    SELECT * FROM members ORDER BY name,id LIMIT 25 OFFSET $2
   )
   SELECT (SELECT COALESCE(json_agg(page ORDER BY page.name,page.id),'[]') FROM page) AS items,
-   count(*)::int AS total FROM members`,[org,offset]);
+   count(*)::int AS total FROM members`,[org,offset,search]);
   return {...result.rows[0],page_size:25};
  }
 
