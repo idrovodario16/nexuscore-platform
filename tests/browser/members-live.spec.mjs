@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {createRequire} from 'node:module';
 import {randomUUID,scryptSync} from 'node:crypto';
+import {verifyCatalogAttribution} from './catalog-live-flow.mjs';
 
 test.skip(process.env.RUN_INTEGRATION!=='1'||process.env.WORKSPACE_BROWSER_INTEGRATION!=='1',
  'Requires an explicitly enabled isolated PostgreSQL test database');
@@ -71,6 +72,7 @@ test('real login, tenant permissions, role revocation and session expiry through
  await login(admin);
  const cookie=(await page.context().cookies()).find(cookie=>cookie.name==='nexus_workspace');
  expect(cookie).toMatchObject({httpOnly:true,sameSite:'Strict',secure:false,path:'/workspace-api'});
+ await verifyCatalogAttribution({page,pool,orgA,orgB,admin,outsider});
  await page.getByRole('button',{name:'Usuarios',exact:true}).click();
  const panel=page.getByRole('region',{name:'Usuarios de la empresa'});
  await expect(panel.locator('tbody tr')).toHaveCount(2);
