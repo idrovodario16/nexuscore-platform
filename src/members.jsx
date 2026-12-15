@@ -4,9 +4,12 @@ const roles={admin:'Administración',supervisor:'Supervisión',operator:'Operaci
 
 export function Members({organization,request,onExpired}){
  const [offset,setOffset]=useState(0);
+ const [draft,setDraft]=useState('');
+ const [search,setSearch]=useState('');
  const [version,setVersion]=useState(0);
  const [result,setResult]=useState(null);
- const path='/organizations/'+organization.id+'/members?offset='+offset;
+ const query=new URLSearchParams({offset:String(offset),search});
+ const path='/organizations/'+organization.id+'/members?'+query;
  const current=result?.path===path&&result.version===version ? result : null;
  const data=current?.data;
 
@@ -31,10 +34,21 @@ export function Members({organization,request,onExpired}){
    <div><h2>Usuarios de la empresa</h2><p>{organization.name}</p></div>
    <button disabled={!current} onClick={()=>setVersion(value=>value+1)}>Actualizar usuarios</button>
   </div>
+  <form className="nx-member-search" onSubmit={event=>{
+   event.preventDefault();setSearch(draft.trim());setOffset(0);setVersion(value=>value+1);
+  }}>
+   <label>Buscar usuarios<input type="search" placeholder="Nombre o correo" maxLength={120}
+    value={draft} onChange={event=>setDraft(event.target.value)}/></label>
+   <button type="submit">Buscar</button>
+   <button type="button" disabled={!draft&&!search} onClick={()=>{
+    setDraft('');setSearch('');setOffset(0);setVersion(value=>value+1);
+   }}>Limpiar búsqueda</button>
+  </form>
   {!current ? <p role="status">Cargando usuarios…</p> : current.error ?
    <p className="nx-error" role="alert">{current.error}</p> : data&&<>
     <p role="status">{data.items.length ?
      `Mostrando ${offset+1}–${offset+data.items.length} de ${data.total} usuarios` :
+     search&&data.total===0?'No se encontraron usuarios para esta búsqueda.':
      `No hay usuarios en esta página. Total: ${data.total}.`}</p>
     {data.items.length>0&&<div className="table-scroll"><table>
      <thead><tr><th scope="col">Usuario</th><th scope="col">Correo</th><th scope="col">Rol</th></tr></thead>

@@ -12,6 +12,8 @@ El [ensayo de copia y restauración](docs/backup-restore.md) verifica datos come
 
 Workspace permite **Cerrar todas las sesiones** de la propia cuenta, con confirmación y retorno al acceso al completarse. Otras cuentas conservan sus sesiones. El cierre individual sigue disponible; [alcance y validación](docs/workspace-sessions.md).
 
+Inventario y Clientes muestran el autor y la fecha de alta registrados por la API. Los históricos sin atribución indican **Alta sin registro**; [alcance y criterios](docs/catalog-creation-attribution.md).
+
 Workspace conecta la interfaz con NestJS y PostgreSQL. Permite iniciar sesión, elegir una empresa, registrar envíos, cambiar su estado, consultar el historial y ver indicadores sobre el conjunto filtrado. Operación puede avanzar los envíos. Supervisión y administración también pueden cancelarlos.
 
 El flujo comercial enlaza **Inventario → Clientes → Ventas y cobros → Despachos**. Registra un producto y una entrada de unidades, crea un cliente y confirma una venta. La venta descuenta el stock y genera el despacho en una sola transacción. Puedes registrar un cobro ya recibido y seguir el envío hasta la entrega. Supervisión puede cancelar un despacho de venta pendiente y sin cobro, lo que repone las unidades. Este piloto registra cobros operativos. La factura fiscal, la contabilidad y las devoluciones posteriores al despacho requieren flujos adicionales.
@@ -19,6 +21,8 @@ El flujo comercial enlaza **Inventario → Clientes → Ventas y cobros → Desp
 Las entradas y reposiciones que exceden la [capacidad de existencias](docs/stock-capacity.md) se rechazan con HTTP 409 sin cambios parciales, incluida la cancelación de ventas con varios productos.
 
 En la API de Workspace, reintentar una venta con el mismo identificador devuelve la venta y el despacho originales únicamente si coinciden el cliente, los productos y sus cantidades. El orden de las líneas y las mayúsculas de los UUID no afectan la comparación. Reutilizar ese identificador con otro contenido devuelve HTTP 409 sin modificar existencias, historial ni eventos; un pedido distinto necesita un identificador nuevo. Se conservan los precios de la venta original.
+
+Cuando un guardado comercial se confirma y falla la recarga posterior, Workspace conserva la confirmación y ofrece **Recargar datos** sin reenviar la operación. Ver [alcance y límites](docs/confirmed-business-refresh.md).
 
 1. Copia `.env.example` a `.env` y define `WORKSPACE_DEMO_PASSWORD` con una contraseña ficticia de al menos 12 caracteres.
 2. Ejecuta `docker compose up -d --build` y espera a que la API esté disponible en `http://localhost:3000/health`.
@@ -43,6 +47,8 @@ La API de Workspace ofrece `GET /workspace-api/organizations/{organization}/memb
 Usa `?offset=25` para la segunda página. El offset es entero entre 0 y 1.000.000, por defecto 0; el orden es nombre e identificador. Un offset más allá del final devuelve `items: []` conservando el total. Sin sesión válida devuelve 401, sin rol administrador en esa empresa devuelve 403 y los parámetros inválidos devuelven 400. Los permisos se consultan de nuevo en cada solicitud.
 
 En Workspace, una cuenta administradora puede abrir **Usuarios** para consultar los nombres, correos y roles de la empresa seleccionada, recorrer sus páginas y actualizar el listado. La vista muestra carga y errores; una sesión expirada vuelve al acceso. Al cambiar de empresa se cancela la consulta y se regresa a Resumen. La opción no aparece para roles de operación o supervisión; la API comprueba los permisos en cada solicitud.
+
+La búsqueda por nombre o correo mantiene el filtro al paginar; buscar o limpiar vuelve al inicio. Solo consulta usuarios de la empresa administrada. Ver [alcance y criterios de búsqueda](docs/member-search.md).
 
 Es una consulta de solo lectura, documentada en [OpenAPI](docs/openapi.json). Crear/desactivar cuentas o empresas y asignar/revocar membresías siguen pendientes. Esta capacidad de Core no requiere NexusInsight y no está disponible en la demo estática sin backend.
 

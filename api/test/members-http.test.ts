@@ -42,7 +42,8 @@ test('Workspace members: admin scope, stable pagination and current authorizatio
   for(const cookie of [supervisor,operator,otherAdmin])assert.equal((await get(orgA,cookie)).status,403);
   assert.equal((await get(orgB,admin)).status,403);
   assert.equal((await get('not-a-uuid',admin)).status,400);
-  for(const suffix of ['?offset=-1','?offset=1.5','?offset=1000001','?offset=abc','?role=admin','?offset=0&offset=25']){
+  for(const suffix of ['?offset=-1','?offset=1.5','?offset=1000001','?offset=abc','?role=admin','?offset=0&offset=25',
+   '?search='+encodeURIComponent('x'.repeat(121)),'?search='+encodeURIComponent(' '.repeat(121)),'?search=uno&search=dos']){
    assert.equal((await get(orgA,admin,suffix)).status,400);
   }
   type Member={id:string;name:string;email:string;role:string};
@@ -60,6 +61,29 @@ test('Workspace members: admin scope, stable pagination and current authorizatio
   const other=await (await get(orgB,otherAdmin)).json() as Page;
   assert.equal(other.total,2);
   assert.deepEqual(other.items,[adminB,{...members[0],role:'operator'}].sort(byId));
+  const group=members.slice(0,26);
+  await pool.query("UPDATE workspace_users SET name='Equipo AZUL' WHERE id=ANY($1::uuid[])",[group.map(user=>user.id)]);
+  await pool.query('UPDATE workspace_users SET name=$2 WHERE id=$1',[members[26].id,"Lector %_ O'Reilly"]);
+  const filtered=async(search:string,offset=0)=>{
+   const response=await get(orgA,admin,'?'+new URLSearchParams({search,offset:String(offset)}));
+   assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'no-store');
+   return await response.json() as Page;
+  };
+  const matched=await filtered('  eQuIpO azul  '),tail=await filtered('Equipo AZUL',25);
+  assert.deepEqual([matched.total,matched.items.length,tail.total,tail.items.length],[26,25,26,1]);
+  assert.deepEqual([...matched.items,...tail.items],group.map(user=>({...user,name:'Equipo AZUL'})).sort(byId));
+  const email=await filtered(members[0].email.toUpperCase());
+  assert.deepEqual(email.items.map(user=>user.id),[members[0].id]);
+  assert.deepEqual(await filtered(members[0].email,25),{items:[],total:1,page_size:25});
+  assert.deepEqual((await filtered('%_')).items.map(user=>user.id),[members[26].id]);
+  assert.deepEqual(await filtered("%' OR true --"),{items:[],total:0,page_size:25});
+  assert.deepEqual(await filtered(adminB.email),{items:[],total:0,page_size:25});
+  assert.equal((await filtered('   ')).total,28);
+  assert.deepEqual(await filtered('Equipo AZUL',1000000),{items:[],total:26,page_size:25});
+  for(const cookie of [supervisor,operator,otherAdmin]){
+   assert.equal((await get(orgA,cookie,'?search=Equipo')).status,403);
+  }
+  assert.equal((await get(orgB,admin,'?search='+encodeURIComponent(members[0].email))).status,403);
   // Authorization is read again even while the same session cookie remains valid.
   await pool.query("UPDATE workspace_memberships SET role='supervisor' WHERE organization_id=$1 AND user_id=$2",[orgA,members[0].id]);
   assert.equal((await get(orgA,admin)).status,403);

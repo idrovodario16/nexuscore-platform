@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {createRequire} from 'node:module';
 import {randomUUID,scryptSync} from 'node:crypto';
+import {verifyCatalogAttribution} from './catalog-live-flow.mjs';
 
 test.skip(process.env.RUN_INTEGRATION!=='1'||process.env.WORKSPACE_BROWSER_INTEGRATION!=='1',
  'Requires an explicitly enabled isolated PostgreSQL test database');
@@ -59,7 +60,7 @@ test.afterAll(async()=>{
 });
 
 test('real login, tenant permissions, expiry and own-session revocation through Vite proxy',async({page,browser})=>{
- // No page.route: requests pass through the configured Vite proxy to NestJS/PostgreSQL.
+ // User requests use the real backend; the business helper simulates only its failed follow-up read.
  await page.goto('/?workspace=1');
  async function login(user,target=page){
   await expect(target.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
@@ -71,11 +72,18 @@ test('real login, tenant permissions, expiry and own-session revocation through 
  await login(admin);
  const cookie=(await page.context().cookies()).find(cookie=>cookie.name==='nexus_workspace');
  expect(cookie).toMatchObject({httpOnly:true,sameSite:'Strict',secure:false,path:'/workspace-api'});
+ await verifyCatalogAttribution({page,pool,orgA,orgB,admin,outsider});
  await page.getByRole('button',{name:'Usuarios',exact:true}).click();
  const panel=page.getByRole('region',{name:'Usuarios de la empresa'});
  await expect(panel.locator('tbody tr')).toHaveCount(2);
  await expect(panel.getByRole('cell',{name:operator.name,exact:true})).toBeVisible();
  await expect(panel.getByRole('cell',{name:outsider.name,exact:true})).toHaveCount(0);
+ await panel.getByRole('searchbox',{name:'Buscar usuarios',exact:true}).fill(operator.email.toUpperCase());
+ await panel.getByRole('button',{name:'Buscar',exact:true}).click();
+ await expect(panel.locator('tbody tr')).toHaveCount(1);
+ await expect(panel.getByRole('cell',{name:operator.email,exact:true})).toBeVisible();
+ await panel.getByRole('button',{name:'Limpiar búsqueda',exact:true}).click();
+ await expect(panel.locator('tbody tr')).toHaveCount(2);
  await page.getByRole('combobox',{name:'Empresa',exact:true}).selectOption(orgB);
  await expect(page.getByRole('button',{name:'Usuarios',exact:true})).toHaveCount(0);
  const memberStatus=org=>page.evaluate(async org=>{
@@ -97,6 +105,8 @@ test('real login, tenant permissions, expiry and own-session revocation through 
  await login(operator);
  await expect(page.getByRole('button',{name:'Usuarios',exact:true})).toHaveCount(0);
  expect(await memberStatus(orgA)).toBe(403);
+ const {verifyConfirmedReceiptRefresh}=await import('./business-refresh-live-flow.mjs');
+ await verifyConfirmedReceiptRefresh({page,pool,org:orgA});
  await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
  const second=await browser.newContext({baseURL:'http://127.0.0.1:4175'});
