@@ -18,6 +18,8 @@ Las entradas y reposiciones que exceden la [capacidad de existencias](docs/stock
 
 En la API de Workspace, reintentar una venta con el mismo identificador devuelve la venta y el despacho originales únicamente si coinciden el cliente, los productos y sus cantidades. El orden de las líneas y las mayúsculas de los UUID no afectan la comparación. Reutilizar ese identificador con otro contenido devuelve HTTP 409 sin modificar existencias, historial ni eventos; un pedido distinto necesita un identificador nuevo. Se conservan los precios de la venta original.
 
+Cuando un guardado comercial se confirma y falla la recarga posterior, Workspace conserva la confirmación y ofrece **Recargar datos** sin reenviar la operación. Ver [alcance y límites](docs/confirmed-business-refresh.md).
+
 1. Copia `.env.example` a `.env` y define `WORKSPACE_DEMO_PASSWORD` con una contraseña ficticia de al menos 12 caracteres.
 2. Ejecuta `docker compose up -d --build` y espera a que la API esté disponible en `http://localhost:3000/health`.
 3. Ejecuta `docker compose exec api npm run seed:workspace` para preparar las dos empresas de prueba.
