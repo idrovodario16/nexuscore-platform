@@ -8,6 +8,8 @@ El [ensayo de copia y restauración](docs/backup-restore.md) verifica datos come
 
 [Demo estática en GitHub Pages](https://idrovodario16.github.io/nexuscore-platform/)
 
+La demo estática agrupa el mes de creación en **UTC**, igual que las fechas de su tabla: `2026-12-01T00:30:00+02:00` pertenece a noviembre de 2026. Conserva el texto de las fechas almacenadas y exporta todas las operaciones como antes. Esta regla no configura zonas horarias por empresa en Workspace.
+
 ## NexusWorkspace · operación comercial local
 
 Workspace permite **Cerrar todas las sesiones** de la propia cuenta, con confirmación y retorno al acceso al completarse. Otras cuentas conservan sus sesiones. El cierre individual sigue disponible; [alcance y validación](docs/workspace-sessions.md).
