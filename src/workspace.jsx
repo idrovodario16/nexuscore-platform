@@ -157,14 +157,15 @@ function Shipments({organization,onExpired,initialSearch}){
  const query = new URLSearchParams({search,offset});
  if(status) query.set('status',status);
  const overviewPath = path+'?'+query;
- const visible = overview?.key===overviewPath ? overview.data : null;
+ const currentOverview = overview?.key===overviewPath&&overview.version===version;
+ const visible = currentOverview ? overview.data : null;
 
  useEffect(()=>{
   const controller = new AbortController();
-  request(overviewPath,{signal:controller.signal}).then(data=>setOverview({key:overviewPath,data})).catch(error=>{
+  request(overviewPath,{signal:controller.signal}).then(data=>setOverview({key:overviewPath,version,data})).catch(error=>{
    if(error.name==='AbortError') return;
    if(error.status===401) onExpired();
-   else {setOverview({key:overviewPath,data:null});setError(error.message);}
+   else {setOverview({key:overviewPath,version,data:null});setError(error.message);}
   });
   return ()=>controller.abort();
  },[overviewPath,version]);
@@ -173,10 +174,10 @@ function Shipments({organization,onExpired,initialSearch}){
   if(!selected) return;
   const controller = new AbortController();
   request(path+'/'+selected.id+'/history',{signal:controller.signal})
-   .then(data=>setHistory({id:selected.id,data})).catch(error=>{
+   .then(data=>setHistory({id:selected.id,version,data})).catch(error=>{
     if(error.name==='AbortError') return;
     if(error.status===401) onExpired();
-    else {setHistory({id:selected.id,data:null});setError(error.message);}
+    else {setHistory({id:selected.id,version,data:null});setError(error.message);}
    });
   return ()=>controller.abort();
  },[path,selected,version]);
@@ -247,7 +248,7 @@ function Shipments({organization,onExpired,initialSearch}){
      {Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}
     </select></label>
    </div>
-   {overview?.key!==overviewPath ? <p role="status">Cargando envíos…</p> : visible?.items.length===0 ?
+   {!currentOverview ? <p role="status">Cargando envíos…</p> : visible?.items.length===0 ?
     <p>Sin envíos para estos filtros.</p> : visible&&
     <div className="table-scroll"><table>
      <thead><tr><th>Envío</th><th>Estado</th><th>Acciones</th></tr></thead>
@@ -273,7 +274,7 @@ function Shipments({organization,onExpired,initialSearch}){
   </section>
   {selected&&<section className="panel nx-history" aria-label="Historial del envío">
    <div className="nx-top"><h2>Historial · {selected.title}</h2><button onClick={()=>setSelected(null)}>Cerrar historial</button></div>
-   {history?.id!==selected.id ? <p role="status">Cargando historial…</p> : history.data&&
+   {history?.id!==selected.id||history.version!==version ? <p role="status">Cargando historial…</p> : history.data&&
     <ol>{history.data.map(entry=><li key={entry.revision}>
      <strong>{entry.previous_status ? labels[entry.previous_status]+' → '+labels[entry.status] : 'Creado · '+labels[entry.status]}</strong>
      <span>{entry.actor_name} · {date.format(new Date(entry.occurred_at))}</span>
