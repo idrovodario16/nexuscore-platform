@@ -60,7 +60,8 @@ test.afterAll(async()=>{
 });
 
 test('real login, tenant permissions, expiry and own-session revocation through Vite proxy',async({page,browser})=>{
- // User requests use the real backend; the business helper simulates only its failed follow-up read.
+ test.setTimeout(60000); // Includes catalog, business, shipment and session journeys.
+ // Real backend responses; helpers control one business read failure and shipment read timing.
  await page.goto('/?workspace=1');
  async function login(user,target=page){
   await expect(target.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
@@ -107,6 +108,8 @@ test('real login, tenant permissions, expiry and own-session revocation through 
  expect(await memberStatus(orgA)).toBe(403);
  const {verifyConfirmedReceiptRefresh}=await import('./business-refresh-live-flow.mjs');
  await verifyConfirmedReceiptRefresh({page,pool,org:orgA});
+ const {verifyShipmentRefresh}=await import('./shipment-refresh-live-flow.mjs');
+ await verifyShipmentRefresh({page,pool,org:orgA,otherOrg:orgB,actor:operator});
  await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Inicia sesión',exact:true})).toBeVisible();
  const second=await browser.newContext({baseURL:'http://127.0.0.1:4175'});
