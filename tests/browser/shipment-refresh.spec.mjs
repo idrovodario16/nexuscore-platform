@@ -86,3 +86,28 @@ test('failed refresh removes previous data and retry reads without repeating the
   expect(state.patches).toHaveLength(1);
  }finally{state.release();}
 });
+
+for(const failReads of [false,true]){
+ test('reopening history hides its previous response until '+(failReads?'failure and read retry':'a fresh read'),async({page})=>{
+  const state=await backend(page,{failReads});
+  const history=page.getByRole('region',{name:'Historial del envío'});
+  try{
+   await page.getByRole('button',{name:'Cerrar historial',exact:true}).click();
+   await expect(history).toHaveCount(0);
+   state.revision=2; // Another actor changed the shipment while the panel was closed.
+   await page.getByRole('button',{name:'Ver historial de '+title,exact:true}).click();
+   await expect.poll(()=>state.waiting).toBeGreaterThanOrEqual(1);
+   await expect(history).toContainText('Cargando historial…');
+   await expect(history).not.toContainText('Actor anterior');
+   state.release();
+   if(failReads){
+    await expect(page.getByRole('alert')).toContainText('No se pudo conectar con NexusCore.');
+    await expect(history).not.toContainText('Actor anterior');
+    state.failReads=false;
+    await page.getByRole('button',{name:'Recargar datos',exact:true}).click();
+   }
+   await expect(history).toContainText('Actor actualizado');
+   expect(state.patches).toHaveLength(0);
+  }finally{state.release();}
+ });
+}

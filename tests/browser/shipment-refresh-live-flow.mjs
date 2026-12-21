@@ -7,7 +7,7 @@ export async function verifyShipmentRefresh({page,pool,org,otherOrg,actor}){
  const pattern='**'+base+'**';
  const writes=[],heldReads=new Set();
  let shipment,hold=false,release;
- const held=new Promise(resolve=>{release=resolve;});
+ let held=new Promise(resolve=>{release=resolve;});
  const track=request=>{
   const path=new URL(request.url()).pathname;
   if(path===base&&request.method()==='POST'||path===base+'/'+shipment&&request.method()==='PATCH'){
@@ -71,6 +71,18 @@ export async function verifyShipmentRefresh({page,pool,org,otherOrg,actor}){
   await expect(row).toContainText('Revisión 2');
   await expect(history.locator('li')).toHaveCount(2);
   await expect(history).toContainText('Pendiente → En tránsito');
+  await page.getByRole('button',{name:'Cerrar historial',exact:true}).click();
+  await expect(history).toHaveCount(0);
+  heldReads.clear();held=new Promise(resolve=>{release=resolve;});hold=true;
+  await page.getByRole('button',{name:'Ver historial de '+title,exact:true}).click();
+  await expect.poll(()=>heldReads.size).toBe(1);
+  await expect(history).toContainText('Cargando historial…');
+  await expect(history.locator('li')).toHaveCount(0);
+  hold=false;release();
+  await expect(history.locator('li')).toHaveCount(2);
+  await expect(history).toContainText('Pendiente → En tránsito');
+  expect(await snapshot()).toEqual(committed);
+  expect(writes).toHaveLength(2); // Reopening is read-only.
   // Real stale revision: HTTP 409 must not append another history entry or event.
   const stale=await page.evaluate(async path=>{
    const response=await fetch(path,{method:'PATCH',headers:{'Content-Type':'application/json','X-Nexus-Workspace':'1'},

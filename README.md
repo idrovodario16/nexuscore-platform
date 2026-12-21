@@ -12,6 +12,8 @@ El [ensayo de copia y restauración](docs/backup-restore.md) verifica datos come
 
 Al recargar Despachos tras un cambio de estado o un conflicto de revisión, el listado, sus indicadores y el historial abierto muestran carga hasta recibir datos de la nueva consulta. Si falla la lectura, «Recargar datos» vuelve a consultar sin repetir el cambio de estado.
 
+Al abrir de nuevo el historial de un envío se consulta otra vez y se muestra carga, sin reutilizar el contenido de la apertura anterior. Los errores permiten reintentar la lectura sin modificar el envío.
+
 La validación de despachos incluye un recorrido de navegador con NestJS/PostgreSQL restringido que contrasta actor, revisiones y eventos, y verifica rechazos por revisión vieja y empresa ajena. Retiene las lecturas para comprobar la carga sin sustituir sus respuestas; [alcance y activación](docs/testing.md).
 
 Workspace permite **Cerrar todas las sesiones** de la propia cuenta, con confirmación y retorno al acceso al completarse. Otras cuentas conservan sus sesiones. El cierre individual sigue disponible; [alcance y validación](docs/workspace-sessions.md).

@@ -262,7 +262,7 @@ function Shipments({organization,onExpired,initialSearch}){
          <option value="" disabled>Cambiar estado</option>
          {allowed.map(next=><option key={next} value={next}>{labels[next]}</option>)}
         </select>}
-        <button onClick={()=>setSelected(row)} aria-label={'Ver historial de '+row.title}>Historial</button>
+        <button onClick={()=>{setHistory(null);setSelected({...row});}} aria-label={'Ver historial de '+row.title}>Historial</button>
        </div></td>
       </tr>;
      })}</tbody>
