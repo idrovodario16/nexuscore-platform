@@ -10,6 +10,8 @@ El [ensayo de copia y restauración](docs/backup-restore.md) verifica datos come
 
 ## NexusWorkspace · operación comercial local
 
+La API administrativa de usuarios admite `role=admin`, `role=supervisor` o `role=operator`, combinado con búsqueda y paginación de 25. Filtra la membresía en la empresa consultada y exige administración vigente; omitir `role` conserva el listado completo. El selector visual sigue pendiente. [Uso y criterios](docs/member-role-filter.md).
+
 Workspace permite **Cerrar todas las sesiones** de la propia cuenta, con confirmación y retorno al acceso al completarse. Otras cuentas conservan sus sesiones. El cierre individual sigue disponible; [alcance y validación](docs/workspace-sessions.md).
 
 Inventario y Clientes muestran el autor y la fecha de alta registrados por la API. Los históricos sin atribución indican **Alta sin registro**; [alcance y criterios](docs/catalog-creation-attribution.md).
